@@ -1,25 +1,47 @@
 ﻿#include <iostream>
 #include <string>
-bool decompressFile(const std::string& path);
+
 using namespace std;
 
-void compressFile(const string& path) {
-    cout << "Compressing: " << path << endl;   // هيتملى بعدين (شغل يوسف وجوهري)
-}
+// compression and decompression functions
+bool compressFile(const string& path);
+bool decompressFile(const string& path);
 
-int main(int argc, char* argv[]) {
-    if (argc != 3) {
-        cout << "Usage:\n  Application.exe -c inputfile\n  Application.exe -d filename\n";
+int main(int argc, char* argv[])
+{
+    if (argc != 3)
+    {
+        cout << "Usage:" << endl;
+        cout << "Application.exe -c inputfile" << endl;
+        cout << "Application.exe -d filename" << endl;
+
         return 1;
     }
+
     string mode = argv[1];
     string file = argv[2];
 
-    if (mode == "-c") compressFile(file);
-    else if (mode == "-d") return decompressFile(file) ? 0 : 1;
-    else {
+    bool result = false;
+
+    if (mode == "-c")
+    {
+        result = compressFile(file);
+    }
+    else if (mode == "-d")
+    {
+        result = decompressFile(file);
+    }
+    else
+    {
         cout << "Unknown option: " << mode << endl;
         return 1;
     }
-    return 0;
-}
+
+    if (result)
+    {
+        cout << "Done." << endl;
+    }
+    else
+    {
+        cout << "Operation failed." << endl;
+    }
