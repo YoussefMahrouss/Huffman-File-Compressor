@@ -29,13 +29,13 @@ static bool insertCode(DecodeNode* root, const std::string& code, int symbol)
         DecodeNode*& next = (code[i] == '0') ? current->left : current->right;
         if (next == nullptr) next = new DecodeNode();
         current = next;
-        if (current->symbol != -1) return false;   // another code is a prefix of this one
+        if (current->symbol != -1) return false;   
     }
     if (current == root || current->left || current->right) return false;
     current->symbol = symbol;
     return true;
 }
-// Reads the code table and rebuilds the decoding tree.
+
 static bool readCodeFile(const std::string& path, unsigned long long& originalSize,
     bool& stored, DecodeNode* root)
 {
@@ -59,7 +59,7 @@ static bool readCodeFile(const std::string& path, unsigned long long& originalSi
     return true;
 }
 
-// Writes exactly originalSize bytes; the padding bits are never decoded.
+
 static bool decodeData(std::ifstream& in, std::ofstream& out,
     unsigned long long originalSize, bool stored, DecodeNode* root)
 {
@@ -77,7 +77,7 @@ static bool decodeData(std::ifstream& in, std::ofstream& out,
         }
 
         unsigned char byte = static_cast<unsigned char>(c);
-        for (int bit = 7; bit >= 0 && written < originalSize; bit--)   // high bit first
+        for (int bit = 7; bit >= 0 && written < originalSize; bit--)   
         {
             current = ((byte >> bit) & 1) ? current->right : current->left;
             if (current == nullptr) return false;
@@ -117,7 +117,7 @@ bool decompressFile(const std::string& path)
         return false;
     }
 
-    // Write to a temporary file so a damaged input never destroys an existing file.
+    
     std::string temp = name + ".tmp";
     std::ofstream out(temp.c_str(), std::ios::binary);
     bool ok = out && decodeData(in, out, originalSize, stored, root);
