@@ -45,3 +45,6 @@ int main(int argc, char* argv[])
     {
         cout << "Operation failed." << endl;
     }
+
+    return result ? 0 : 1;
+}

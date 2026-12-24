@@ -2,9 +2,10 @@
 #ifndef COMPRESS_H
 #define COMPRESS_H
 
+#include <string>
 #include "HuffmanCore.h"
 
-// Makes <inputName>.com and <inputName>.cod from Youssef's tree
-bool compressFile(const char* inputName, HuffmanNode* root);
+// Writes <path>.com and <path>.cod using HuffmanCore.
+bool compressFile(const std::string& path);
 
 #endif

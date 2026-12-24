@@ -9,8 +9,6 @@ static void swapPointers(HuffmanNode*& a, HuffmanNode*& b) {
     b = temp;
 }
 
-// ---------------- MinHeap ----------------
-
 void MinHeap::init() {
     count = 0;
 }
@@ -77,8 +75,6 @@ HuffmanNode* MinHeap::pop() {
     return minNode;
 }
 
-// ---------------- Node & Frequency Table ----------------
-
 HuffmanNode* createNode(unsigned char ch, int freq, bool isLeaf,
                         HuffmanNode* left, HuffmanNode* right) {
     HuffmanNode* node = new HuffmanNode();
@@ -102,12 +98,25 @@ void buildFrequencyFromBuffer(const unsigned char* buffer, int length, int freq[
     }
 }
 
+// MSVC SDLCheck rejects std::fopen; use fopen_s on Windows builds.
+static FILE* openFileSafe(const char* filename, const char* mode) {
+#ifdef _MSC_VER
+    FILE* fp = nullptr;
+    if (fopen_s(&fp, filename, mode) != 0) {
+        return nullptr;
+    }
+    return fp;
+#else
+    return std::fopen(filename, mode);
+#endif
+}
+
 bool buildFrequencyTable(const char* filename, int freq[256]) {
     for (int i = 0; i < 256; i++) {
         freq[i] = 0;
     }
 
-    FILE* fp = std::fopen(filename, "rb");
+    FILE* fp = openFileSafe(filename, "rb");
     if (fp == nullptr) {
         return false;
     }
@@ -123,8 +132,6 @@ bool buildFrequencyTable(const char* filename, int freq[256]) {
     std::fclose(fp);
     return true;
 }
-
-// ---------------- Huffman Tree ----------------
 
 HuffmanNode* buildHuffmanTree(const int freq[256]) {
     MinHeap heap;
