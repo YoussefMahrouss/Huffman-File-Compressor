@@ -1,13 +1,10 @@
 ﻿#include <iostream>
 #include <string>
+bool decompressFile(const std::string& path);
 using namespace std;
 
 void compressFile(const string& path) {
     cout << "Compressing: " << path << endl;   // هيتملى بعدين (شغل يوسف وجوهري)
-}
-
-void decompressFile(const string& path) {
-    cout << "Decompressing: " << path << endl; //دة شغلي  
 }
 
 int main(int argc, char* argv[]) {
@@ -19,7 +16,7 @@ int main(int argc, char* argv[]) {
     string file = argv[2];
 
     if (mode == "-c") compressFile(file);
-    else if (mode == "-d") decompressFile(file);
+    else if (mode == "-d") return decompressFile(file) ? 0 : 1;
     else {
         cout << "Unknown option: " << mode << endl;
         return 1;
