@@ -1,9 +1,9 @@
 ﻿#include <iostream>
 #include <string>
+#include "../recursive.h"
 
 using namespace std;
 
-// compression and decompression functions
 bool compressFile(const string& path);
 bool decompressFile(const string& path);
 
@@ -14,6 +14,8 @@ int main(int argc, char* argv[])
         cout << "Usage:" << endl;
         cout << "Application.exe -c inputfile" << endl;
         cout << "Application.exe -d filename" << endl;
+        cout << "Application.exe -rc inputfile   (recursive bonus)" << endl;
+        cout << "Application.exe -rd filename    (recursive bonus)" << endl;
 
         return 1;
     }
@@ -30,6 +32,14 @@ int main(int argc, char* argv[])
     else if (mode == "-d")
     {
         result = decompressFile(file);
+    }
+    else if (mode == "-rc")
+    {
+        result = compressRecursive(file);
+    }
+    else if (mode == "-rd")
+    {
+        result = decompressRecursive(file);
     }
     else
     {
