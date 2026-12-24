@@ -5,10 +5,9 @@
 #include <string>
 #include "compress.h"
 using namespace std;
+static string codes[256];
 
-string codes[256];
-
-void DFS(HuffmanNode* root, string currentCode)
+static void DFS(HuffmanNode* root, string currentCode)
 {
     if (root == nullptr) return;               // empty file or missing child
 
@@ -21,19 +20,18 @@ void DFS(HuffmanNode* root, string currentCode)
     DFS(root->right, currentCode + "1");
 }
 
-void HuffmanCoding(HuffmanNode* root)
+static void HuffmanCoding(HuffmanNode* root)
 {
-    for (int i = 0; i < 256; i++) codes[i] = "";
+    for (int i = 0; i < 256; i++) codes[i] = "";    // clear old codes
     DFS(root, "");
     for (int i = 0; i < 256; i++)
         if (codes[i] != "")
             cout << (char)i << ": " << codes[i] << endl;
 }
-
-bool writeCom(const char* inputName, const string& comName,
+static bool writeCom(const string& inputName, const string& comName,
               long long& originalSize, long long& comSize, int& padding)
 {
-    ifstream in(inputName, ios::binary);
+    ifstream in(inputName.c_str(), ios::binary);
     if (!in) return false;
     ofstream out(comName.c_str(), ios::binary);
     if (!out) return false;
@@ -59,7 +57,6 @@ bool writeCom(const char* inputName, const string& comName,
             }
         }
     }
-
     if (count > 0) {
         padding = 8 - count;
         buffer = (unsigned char)(buffer << padding);
@@ -68,36 +65,61 @@ bool writeCom(const char* inputName, const string& comName,
     }
     return out.good();
 }
-bool writeCod(const string& codName, long long originalSize, int padding)
+static bool copyFile(const string& inputName, const string& comName)
+{
+    ifstream in(inputName.c_str(), ios::binary);
+    ofstream out(comName.c_str(), ios::binary);
+    if (!in || !out) return false;
+
+    char c;
+    while (in.get(c)) out.put(c);
+    return out.good();
+}
+static bool writeCod(const string& codName, long long originalSize,
+                     int padding, int stored)
 {
     ofstream out(codName.c_str());
     if (!out) return false;
 
     int symbols = 0;
-    for (int i = 0; i < 256; i++)
-        if (codes[i] != "") symbols++;
+    if (stored == 0)
+        for (int i = 0; i < 256; i++)
+            if (codes[i] != "") symbols++;
 
-    out << originalSize << "\n" << padding << "\n" << symbols << "\n";
+    out << originalSize << "\n" << padding << "\n"
+        << stored << "\n" << symbols << "\n";
 
-    for (int i = 0; i < 256; i++)
-        if (codes[i] != "")
-            out << i << " " << codes[i] << "\n";
+    if (stored == 0)
+        for (int i = 0; i < 256; i++)
+            if (codes[i] != "")
+                out << i << " " << codes[i] << "\n";
 
     return out.good();
 }
-
-bool compressFile(const char* inputName, HuffmanNode* root)
+bool compressFile(const string& path)
 {
-    HuffmanCoding(root);
+    int freq[256];
+    if (!buildFrequencyTable(path.c_str(), freq))     // Youssef
+        return false;
 
-    string comName = string(inputName) + ".com";
-    string codName = string(inputName) + ".cod";
+    HuffmanNode* root = buildHuffmanTree(freq);       // Youssef
+    HuffmanCoding(root);
+    freeHuffmanTree(root);                            // codes are saved already
+
+    string comName = path + ".com";
+    string codName = path + ".cod";
 
     long long originalSize, comSize;
     int padding;
-    if (!writeCom(inputName, comName, originalSize, comSize, padding))
+    if (!writeCom(path, comName, originalSize, comSize, padding))
         return false;
-    if (!writeCod(codName, originalSize, padding))
-        return false;
-    return comSize <= originalSize;
+    
+    int stored = 0;
+    if (comSize > originalSize) {
+        if (!copyFile(path, comName)) return false;
+        stored = 1;
+        padding = 0;
+    }
+
+    return writeCod(codName, originalSize, padding, stored);
 }
